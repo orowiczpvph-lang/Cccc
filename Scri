@@ -1,0 +1,681 @@
+-- Rage Hub v1 - GUI Completo com Som de Click e ESP para Roblox
+-- Por: pedroorowics-dotcom
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local CLICK_SOUND_ID = "rbxassetid://9118824960" -- Som de click simples; troque se quiser outro
+
+local function playClickSound(parent)
+    local sound = Instance.new("Sound")
+    sound.SoundId = CLICK_SOUND_ID
+    sound.Volume = 1
+    sound.Parent = parent
+    sound:Play()
+    game:GetService("Debris"):AddItem(sound, 1.5)
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "Rage Hub v1"
+ScreenGui.Parent = game.CoreGui
+
+-- LOGIN
+local LoginFrame = Instance.new("Frame")
+LoginFrame.Size = UDim2.new(0, 310, 0, 230)
+LoginFrame.Position = UDim2.new(0.5, -155, 0.5, -115)
+LoginFrame.BackgroundColor3 = Color3.fromRGB(20,15,25)
+LoginFrame.Parent = ScreenGui
+LoginFrame.Name = "LoginFrame"
+LoginFrame.Active = true
+
+local function makeDraggable(frame)
+    frame.Active = true
+    local dragging, dragInput, dragStart, startPos
+    frame.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            dragging = true
+            dragStart = input.Position
+            startPos = frame.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+    frame.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement then
+            dragInput = input
+        end
+    end)
+    UserInputService.InputChanged:Connect(function(input)
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end)
+end
+makeDraggable(LoginFrame)
+
+local RealHubTitle = Instance.new("TextLabel")
+RealHubTitle.Text = "Rage Hub v1 LOGIN"
+RealHubTitle.Size = UDim2.new(1,0,0,32)
+RealHubTitle.Position = UDim2.new(0,0,0,0)
+RealHubTitle.BackgroundTransparency = 1
+RealHubTitle.Font = Enum.Font.GothamBlack
+RealHubTitle.TextSize = 22
+RealHubTitle.TextColor3 = Color3.fromRGB(255,208,0)
+RealHubTitle.Parent = LoginFrame
+
+local UserLabel = Instance.new("TextLabel")
+UserLabel.Text = "Usuário"
+UserLabel.Size = UDim2.new(0,100,0,25)
+UserLabel.Position = UDim2.new(0,50,0,50)
+UserLabel.TextColor3 = Color3.fromRGB(255,255,255)
+UserLabel.BackgroundTransparency = 1
+UserLabel.Font = Enum.Font.GothamBold
+UserLabel.TextSize = 18
+UserLabel.Parent = LoginFrame
+
+local UserBox = Instance.new("TextBox")
+UserBox.Size = UDim2.new(0,160,0,28)
+UserBox.Position = UDim2.new(0.5,-80,0,80)
+UserBox.PlaceholderText = "Usuário"
+UserBox.Parent = LoginFrame
+UserBox.Text = ""
+UserBox.Font = Enum.Font.Gotham
+UserBox.TextSize = 16
+UserBox.TextColor3 = Color3.fromRGB(0,0,0)
+
+local PassLabel = Instance.new("TextLabel")
+PassLabel.Text = "Senha"
+PassLabel.Size = UDim2.new(0,100,0,25)
+PassLabel.Position = UDim2.new(0,50,0,115)
+PassLabel.TextColor3 = Color3.fromRGB(255,255,255)
+PassLabel.BackgroundTransparency = 1
+PassLabel.Font = Enum.Font.GothamBold
+PassLabel.TextSize = 18
+PassLabel.Parent = LoginFrame
+
+local PassBox = Instance.new("TextBox")
+PassBox.Size = UDim2.new(0,160,0,28)
+PassBox.Position = UDim2.new(0.5,-80,0,145)
+PassBox.PlaceholderText = "Senha"
+PassBox.Parent = LoginFrame
+PassBox.Text = ""
+PassBox.Font = Enum.Font.Gotham
+PassBox.TextSize = 16
+PassBox.TextColor3 = Color3.fromRGB(0,0,0)
+PassBox.TextScaled = true
+
+local LoginButton = Instance.new("TextButton")
+LoginButton.Text = "Entrar"
+LoginButton.Size = UDim2.new(0,110,0,30)
+LoginButton.Position = UDim2.new(0.5,-55,0,185)
+LoginButton.BackgroundColor3 = Color3.fromRGB(48, 153, 252)
+LoginButton.TextColor3 = Color3.fromRGB(255,255,255)
+LoginButton.Font = Enum.Font.GothamBold
+LoginButton.TextSize = 18
+LoginButton.Parent = LoginFrame
+
+local HubFrame = Instance.new("Frame")
+HubFrame.Size = UDim2.new(0,420,0,410)
+HubFrame.Position = UDim2.new(0.5,-210,0.5,-205)
+HubFrame.BackgroundColor3 = Color3.fromRGB(28,28,28)
+HubFrame.Parent = ScreenGui
+HubFrame.Name = "HubFrame"
+HubFrame.Visible = false
+makeDraggable(HubFrame)
+
+local Minimize = Instance.new("TextButton")
+Minimize.Size = UDim2.new(0,32,0,24)
+Minimize.Position = UDim2.new(1,-36,0,4)
+Minimize.Text = "_"
+Minimize.Parent = HubFrame
+Minimize.BackgroundColor3 = Color3.fromRGB(80,80,80)
+Minimize.TextColor3 = Color3.fromRGB(200,200,200)
+Minimize.Font = Enum.Font.GothamBold
+Minimize.TextSize = 20
+local minimizado = false
+local MinimizeIcon = Instance.new("TextButton")
+MinimizeIcon.Text = "Rage Hub v1"
+MinimizeIcon.Size = UDim2.new(0,100,0,25)
+MinimizeIcon.Position = UDim2.new(0,40,0,40)
+MinimizeIcon.Parent = ScreenGui
+MinimizeIcon.Visible = false
+MinimizeIcon.BackgroundColor3 = Color3.fromRGB(46,168,151)
+MinimizeIcon.TextColor3 = Color3.fromRGB(255,255,255)
+MinimizeIcon.Font = Enum.Font.GothamBold
+MinimizeIcon.TextSize = 16
+Minimize.MouseButton1Click:Connect(function()
+    minimizado = true
+    HubFrame.Visible = false
+    MinimizeIcon.Visible = true
+end)
+MinimizeIcon.MouseButton1Click:Connect(function()
+    HubFrame.Visible = true
+    MinimizeIcon.Visible = false
+    minimizado = false
+end)
+
+local TabLayout = Instance.new("Frame")
+TabLayout.Size = UDim2.new(0,120,0,410)
+TabLayout.Position = UDim2.new(0,0,0,0)
+TabLayout.BackgroundColor3 = Color3.fromRGB(37,37,37)
+TabLayout.Parent = HubFrame
+
+local RageHubTitle = Instance.new("TextLabel")
+RageHubTitle.Text = "Rage Hub v1"
+RageHubTitle.Size = UDim2.new(0,110,0,24)
+RageHubTitle.Position = UDim2.new(0,6,0,0)
+RageHubTitle.TextXAlignment = Enum.TextXAlignment.Left
+RageHubTitle.BackgroundTransparency = 1
+RageHubTitle.Font = Enum.Font.GothamBold
+RageHubTitle.TextColor3 = Color3.fromRGB(255,242,109)
+RageHubTitle.TextSize = 22
+RageHubTitle.Parent = HubFrame
+
+local PlayerTabBtn = Instance.new("TextButton")
+PlayerTabBtn.Text = "Player"
+PlayerTabBtn.Size = UDim2.new(1,0,0,36)
+PlayerTabBtn.Position = UDim2.new(0,0,0,14)
+PlayerTabBtn.Parent = TabLayout
+PlayerTabBtn.BackgroundColor3 = Color3.fromRGB(46,168,151)
+PlayerTabBtn.Font = Enum.Font.GothamBold
+PlayerTabBtn.TextSize = 18
+PlayerTabBtn.TextColor3 = Color3.fromRGB(255,255,255)
+
+local VisualTabBtn = Instance.new("TextButton")
+VisualTabBtn.Text = "Visual"
+VisualTabBtn.Size = UDim2.new(1,0,0,36)
+VisualTabBtn.Position = UDim2.new(0,0,0,62)
+VisualTabBtn.Parent = TabLayout
+VisualTabBtn.BackgroundColor3 = Color3.fromRGB(38, 124, 197)
+VisualTabBtn.Font = Enum.Font.GothamBold
+VisualTabBtn.TextSize = 18
+VisualTabBtn.TextColor3 = Color3.fromRGB(255,255,255)
+
+local AttackTabBtn = Instance.new("TextButton")
+AttackTabBtn.Text = "Atack"
+AttackTabBtn.Size = UDim2.new(1,0,0,36)
+AttackTabBtn.Position = UDim2.new(0,0,0,110)
+AttackTabBtn.Parent = TabLayout
+AttackTabBtn.BackgroundColor3 = Color3.fromRGB(255,80,80)
+AttackTabBtn.Font = Enum.Font.GothamBold
+AttackTabBtn.TextSize = 18
+AttackTabBtn.TextColor3 = Color3.fromRGB(255,255,255)
+
+-- BOTÃO TEMA
+local ThemeBtn = Instance.new("TextButton")
+ThemeBtn.Text = "Tema"
+ThemeBtn.Size = UDim2.new(1,0,0,36)
+ThemeBtn.Position = UDim2.new(0,0,0,158)
+ThemeBtn.Parent = TabLayout
+ThemeBtn.BackgroundColor3 = Color3.fromRGB(120,120,120)
+ThemeBtn.Font = Enum.Font.GothamBold
+ThemeBtn.TextSize = 18
+ThemeBtn.TextColor3 = Color3.fromRGB(255,255,255)
+
+local isDark = true
+function setTheme(dark)
+    if dark then
+        HubFrame.BackgroundColor3 = Color3.fromRGB(28,28,28)
+        TabLayout.BackgroundColor3 = Color3.fromRGB(37,37,37)
+        RageHubTitle.TextColor3 = Color3.fromRGB(255,242,109)
+    else
+        HubFrame.BackgroundColor3 = Color3.fromRGB(220,220,220)
+        TabLayout.BackgroundColor3 = Color3.fromRGB(245,245,245)
+        RageHubTitle.TextColor3 = Color3.fromRGB(38,124,197)
+    end
+end
+ThemeBtn.MouseButton1Click:Connect(function()
+    isDark = not isDark
+    setTheme(isDark)
+    playClickSound(HubFrame)
+end)
+
+local PlayerTab = Instance.new("Frame")
+PlayerTab.Size = UDim2.new(0,290,0,326)
+PlayerTab.Position = UDim2.new(0,125,0,40)
+PlayerTab.BackgroundColor3 = Color3.fromRGB(35,35,35)
+PlayerTab.Parent = HubFrame
+PlayerTab.Visible = true
+local LayoutPlayer = Instance.new("UIListLayout")
+LayoutPlayer.Parent = PlayerTab
+LayoutPlayer.Padding = UDim.new(0,8)
+LayoutPlayer.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local FlyBtn = Instance.new("TextButton")
+FlyBtn.Text = "Fly"
+FlyBtn.Size = UDim2.new(0,180,0,32)
+FlyBtn.BackgroundColor3 = Color3.fromRGB(60,127,251)
+FlyBtn.Font = Enum.Font.GothamBold
+FlyBtn.TextSize = 18
+FlyBtn.TextColor3 = Color3.fromRGB(255,255,255)
+FlyBtn.Parent = PlayerTab
+
+local SpeedBtn = Instance.new("TextButton")
+SpeedBtn.Text = "Velocidade"
+SpeedBtn.Size = UDim2.new(0,180,0,32)
+SpeedBtn.BackgroundColor3 = Color3.fromRGB(89,60,251)
+SpeedBtn.Font = Enum.Font.GothamBold
+SpeedBtn.TextSize = 18
+SpeedBtn.TextColor3 = Color3.fromRGB(255,255,255)
+SpeedBtn.Parent = PlayerTab
+
+local SuperJumpBtn = Instance.new("TextButton")
+SuperJumpBtn.Text = "Super Pulo"
+SuperJumpBtn.Size = UDim2.new(0,180,0,32)
+SuperJumpBtn.BackgroundColor3 = Color3.fromRGB(97,191,114)
+SuperJumpBtn.Font = Enum.Font.GothamBold
+SuperJumpBtn.TextSize = 18
+SuperJumpBtn.TextColor3 = Color3.fromRGB(255,255,255)
+SuperJumpBtn.Parent = PlayerTab
+
+local ParalysisBtn = Instance.new("TextButton")
+ParalysisBtn.Text = "Paralisação"
+ParalysisBtn.Size = UDim2.new(0,180,0,32)
+ParalysisBtn.BackgroundColor3 = Color3.fromRGB(89,60,100)
+ParalysisBtn.Font = Enum.Font.GothamBold
+ParalysisBtn.TextSize = 18
+ParalysisBtn.TextColor3 = Color3.fromRGB(255,255,255)
+ParalysisBtn.Parent = PlayerTab
+
+local NoclipBtn = Instance.new("TextButton")
+NoclipBtn.Text = "Atravessa parede"
+NoclipBtn.Size = UDim2.new(0,180,0,32)
+NoclipBtn.BackgroundColor3 = Color3.fromRGB(244,92,66)
+NoclipBtn.Font = Enum.Font.GothamBold
+NoclipBtn.TextSize = 18
+NoclipBtn.TextColor3 = Color3.fromRGB(255,255,255)
+NoclipBtn.Parent = PlayerTab
+
+local AutoStealBtn = Instance.new("TextButton")
+AutoStealBtn.Text = "Auto Roubo Brainrot"
+AutoStealBtn.Size = UDim2.new(0,180,0,32)
+AutoStealBtn.BackgroundColor3 = Color3.fromRGB(255, 159, 31)
+AutoStealBtn.Font = Enum.Font.GothamBold
+AutoStealBtn.TextSize = 18
+AutoStealBtn.TextColor3 = Color3.fromRGB(255,255,255)
+AutoStealBtn.Parent = PlayerTab
+
+local VisualTab = Instance.new("Frame")
+VisualTab.Size = UDim2.new(0,290,0,326)
+VisualTab.Position = UDim2.new(0,125,0,40)
+VisualTab.BackgroundColor3 = Color3.fromRGB(35,35,35)
+VisualTab.Parent = HubFrame
+VisualTab.Visible = false
+local LayoutVisual = Instance.new("UIListLayout")
+LayoutVisual.Parent = VisualTab
+LayoutVisual.Padding = UDim.new(0,8)
+LayoutVisual.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local PlayerNamesBtn = Instance.new("TextButton")
+PlayerNamesBtn.Text = "Mostrar nomes dos jogadores"
+PlayerNamesBtn.Size = UDim2.new(0,180,0,32)
+PlayerNamesBtn.BackgroundColor3 = Color3.fromRGB(247,193,54)
+PlayerNamesBtn.Font = Enum.Font.GothamBold
+PlayerNamesBtn.TextSize = 16
+PlayerNamesBtn.TextColor3 = Color3.fromRGB(100,100,100)
+PlayerNamesBtn.Parent = VisualTab
+
+local ESPBoxBtn = Instance.new("TextButton")
+ESPBoxBtn.Text = "ESP box"
+ESPBoxBtn.Size = UDim2.new(0,180,0,32)
+ESPBoxBtn.BackgroundColor3 = Color3.fromRGB(251, 92, 234)
+ESPBoxBtn.Font = Enum.Font.GothamBold
+ESPBoxBtn.TextSize = 16
+ESPBoxBtn.TextColor3 = Color3.fromRGB(255,255,255)
+ESPBoxBtn.Parent = VisualTab
+
+local BrainrotBtn = Instance.new("TextButton")
+BrainrotBtn.Text = "Mostrar melhores brainrot"
+BrainrotBtn.Size = UDim2.new(0,180,0,32)
+BrainrotBtn.BackgroundColor3 = Color3.fromRGB(38, 210, 197)
+BrainrotBtn.Font = Enum.Font.GothamBold
+BrainrotBtn.TextSize = 16
+BrainrotBtn.TextColor3 = Color3.fromRGB(255,255,255)
+BrainrotBtn.Parent = VisualTab
+
+-- NOVO: ESP LINHA
+local ESPLinhaBtn = Instance.new("TextButton")
+ESPLinhaBtn.Text = "ESP Linha"
+ESPLinhaBtn.Size = UDim2.new(0,180,0,32)
+ESPLinhaBtn.BackgroundColor3 = Color3.fromRGB(100, 120, 250)
+ESPLinhaBtn.Font = Enum.Font.GothamBold
+ESPLinhaBtn.TextSize = 16
+ESPLinhaBtn.TextColor3 = Color3.fromRGB(255,255,255)
+ESPLinhaBtn.Parent = VisualTab
+
+-- NOVO: ESP TIME BASE
+local ESPTimeBtn = Instance.new("TextButton")
+ESPTimeBtn.Text = "ESP Time Base"
+ESPTimeBtn.Size = UDim2.new(0,180,0,32)
+ESPTimeBtn.BackgroundColor3 = Color3.fromRGB(120, 255, 200)
+ESPTimeBtn.Font = Enum.Font.GothamBold
+ESPTimeBtn.TextSize = 16
+ESPTimeBtn.TextColor3 = Color3.fromRGB(40,40,40)
+ESPTimeBtn.Parent = VisualTab
+
+local AttackTab = Instance.new("Frame")
+AttackTab.Size = UDim2.new(0,290,0,326)
+AttackTab.Position = UDim2.new(0,125,0,40)
+AttackTab.BackgroundColor3 = Color3.fromRGB(62,17,17)
+AttackTab.Parent = HubFrame
+AttackTab.Visible = false
+local LayoutAttack = Instance.new("UIListLayout")
+LayoutAttack.Parent = AttackTab
+LayoutAttack.Padding = UDim.new(0,8)
+LayoutAttack.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+local LongHitBtn = Instance.new("TextButton")
+LongHitBtn.Text = "Bater de longe"
+LongHitBtn.Size = UDim2.new(0,180,0,32)
+LongHitBtn.BackgroundColor3 = Color3.fromRGB(255,102,92)
+LongHitBtn.Font = Enum.Font.GothamBold
+LongHitBtn.TextSize = 16
+LongHitBtn.TextColor3 = Color3.fromRGB(255,255,255)
+LongHitBtn.Parent = AttackTab
+
+local KillAuraBtn = Instance.new("TextButton")
+KillAuraBtn.Text = "Kill Aura"
+KillAuraBtn.Size = UDim2.new(0,180,0,32)
+KillAuraBtn.BackgroundColor3 = Color3.fromRGB(255,180,92)
+KillAuraBtn.Font = Enum.Font.GothamBold
+KillAuraBtn.TextSize = 16
+KillAuraBtn.TextColor3 = Color3.fromRGB(80,60,60)
+KillAuraBtn.Parent = AttackTab
+
+local AutoHitBtn = Instance.new("TextButton")
+AutoHitBtn.Text = "Bater automático"
+AutoHitBtn.Size = UDim2.new(0,180,0,32)
+AutoHitBtn.BackgroundColor3 = Color3.fromRGB(255,190,180)
+AutoHitBtn.Font = Enum.Font.GothamBold
+AutoHitBtn.TextSize = 16
+AutoHitBtn.TextColor3 = Color3.fromRGB(80,80,80)
+AutoHitBtn.Parent = AttackTab
+
+-- Troca de abas
+PlayerTabBtn.MouseButton1Click:Connect(function()
+    PlayerTab.Visible = true
+    VisualTab.Visible = false
+    AttackTab.Visible = false
+    playClickSound(HubFrame)
+end)
+VisualTabBtn.MouseButton1Click:Connect(function()
+    PlayerTab.Visible = false
+    VisualTab.Visible = true
+    AttackTab.Visible = false
+    playClickSound(HubFrame)
+end)
+AttackTabBtn.MouseButton1Click:Connect(function()
+    PlayerTab.Visible = false
+    VisualTab.Visible = false
+    AttackTab.Visible = true
+    playClickSound(HubFrame)
+end)
+
+-- LOGIN VERIFICAÇÃO
+LoginButton.MouseButton1Click:Connect(function()
+    playClickSound(LoginFrame)
+    if UserBox.Text == "RageHub" and PassBox.Text == "032099" then
+        LoginFrame.Visible = false
+        HubFrame.Visible = true
+        MinimizeIcon.Visible = false
+        minimizado = false
+    else
+        LoginButton.Text = "Usuário ou senha errados!"
+        wait(1)
+        LoginButton.Text = "Entrar"
+    end
+end)
+
+-- Variáveis
+local flyEnabled, speedEnabled, superJumpEnabled, paralysisEnabled, noclipEnabled = false,false,false,false,false
+local autoStealEnabled, nameTagsEnabled, espEnabled, brainrotEnabled = false,false,false,false
+local longHitEnabled, killAuraEnabled, autoHitEnabled = false,false,false
+local linhaEnabled, espTimerEnabled = false,false
+local teleportBase = Vector3.new(0,5,0)
+local baseWaitSeconds = 25 -- simulação
+
+-- Funções PLAYER
+FlyBtn.MouseButton1Click:Connect(function() flyEnabled = not flyEnabled; playClickSound(HubFrame)
+    FlyBtn.BackgroundColor3 = flyEnabled and Color3.fromRGB(51,255,253) or Color3.fromRGB(60,127,251)
+    FlyBtn.Text = flyEnabled and "Desativar Fly" or "Fly"
+end)
+SpeedBtn.MouseButton1Click:Connect(function() speedEnabled = not speedEnabled; playClickSound(HubFrame)
+    SpeedBtn.BackgroundColor3 = speedEnabled and Color3.fromRGB(51,180,253) or Color3.fromRGB(89,60,251)
+    SpeedBtn.Text = speedEnabled and "Desativar Velocidade" or "Velocidade"
+end)
+SuperJumpBtn.MouseButton1Click:Connect(function() superJumpEnabled = not superJumpEnabled; playClickSound(HubFrame)
+    SuperJumpBtn.BackgroundColor3 = superJumpEnabled and Color3.fromRGB(255,255,48) or Color3.fromRGB(97,191,114)
+    SuperJumpBtn.Text = superJumpEnabled and "Desativar Super Pulo" or "Super Pulo"
+end)
+ParalysisBtn.MouseButton1Click:Connect(function() paralysisEnabled = not paralysisEnabled; playClickSound(HubFrame)
+    ParalysisBtn.BackgroundColor3 = paralysisEnabled and Color3.fromRGB(200,10,70) or Color3.fromRGB(89,60,100)
+    ParalysisBtn.Text = paralysisEnabled and "Desativar Paralisação" or "Paralisação"
+end)
+NoclipBtn.MouseButton1Click:Connect(function() noclipEnabled = not noclipEnabled; playClickSound(HubFrame)
+    NoclipBtn.BackgroundColor3 = noclipEnabled and Color3.fromRGB(255,79,35) or Color3.fromRGB(244,92,66)
+    NoclipBtn.Text = noclipEnabled and "Desativar Noclip" or "Atravessa parede"
+end)
+AutoStealBtn.MouseButton1Click:Connect(function() autoStealEnabled = not autoStealEnabled; playClickSound(HubFrame)
+    AutoStealBtn.BackgroundColor3 = autoStealEnabled and Color3.fromRGB(255,255,120) or Color3.fromRGB(255, 159, 31)
+    AutoStealBtn.Text = autoStealEnabled and "Desativar Auto Roubo" or "Auto Roubo Brainrot"
+end)
+
+-- Visual
+PlayerNamesBtn.MouseButton1Click:Connect(function() nameTagsEnabled = not nameTagsEnabled; playClickSound(HubFrame)
+    PlayerNamesBtn.TextColor3 = nameTagsEnabled and Color3.fromRGB(12,190,58) or Color3.fromRGB(100,100,100)
+end)
+ESPBoxBtn.MouseButton1Click:Connect(function() espEnabled = not espEnabled; playClickSound(HubFrame)
+    ESPBoxBtn.BackgroundColor3 = espEnabled and Color3.fromRGB(255,99,29) or Color3.fromRGB(251, 92, 234)
+end)
+BrainrotBtn.MouseButton1Click:Connect(function() brainrotEnabled = not brainrotEnabled; playClickSound(HubFrame)
+    BrainrotBtn.BackgroundColor3 = brainrotEnabled and Color3.fromRGB(255,255,0) or Color3.fromRGB(38,210,197)
+    BrainrotBtn.Text = brainrotEnabled and "Ocultar melhores brainrot" or "Mostrar melhores brainrot"
+end)
+ESPLinhaBtn.MouseButton1Click:Connect(function() linhaEnabled = not linhaEnabled; playClickSound(HubFrame)
+    ESPLinhaBtn.BackgroundColor3 = linhaEnabled and Color3.fromRGB(10, 220, 40) or Color3.fromRGB(100,120,250)
+end)
+ESPTimeBtn.MouseButton1Click:Connect(function() espTimerEnabled = not espTimerEnabled; playClickSound(HubFrame)
+    ESPTimeBtn.BackgroundColor3 = espTimerEnabled and Color3.fromRGB(90,255,120) or Color3.fromRGB(120,255,200)
+end)
+
+LongHitBtn.MouseButton1Click:Connect(function() longHitEnabled = not longHitEnabled; playClickSound(HubFrame)
+    LongHitBtn.BackgroundColor3 = longHitEnabled and Color3.fromRGB(200,80,80) or Color3.fromRGB(255,102,92)
+end)
+KillAuraBtn.MouseButton1Click:Connect(function() killAuraEnabled = not killAuraEnabled; playClickSound(HubFrame)
+    KillAuraBtn.BackgroundColor3 = killAuraEnabled and Color3.fromRGB(200,200,80) or Color3.fromRGB(255,180,92)
+end)
+AutoHitBtn.MouseButton1Click:Connect(function() autoHitEnabled = not autoHitEnabled; playClickSound(HubFrame)
+    AutoHitBtn.BackgroundColor3 = autoHitEnabled and Color3.fromRGB(99,99,99) or Color3.fromRGB(255,190,180)
+end)
+
+-- PODERES FUNCIONAIS NO LOOP
+RunService.Stepped:Connect(function()
+    if LocalPlayer and LocalPlayer.Character then
+        local humanoid = LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if flyEnabled and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            LocalPlayer.Character.HumanoidRootPart.Velocity = Vector3.new(0,80,0)
+        end
+        if paralysisEnabled and humanoid then
+            humanoid.WalkSpeed = 0
+            humanoid.JumpPower = 0
+        elseif humanoid then
+            humanoid.JumpPower = superJumpEnabled and 150 or 50
+            humanoid.WalkSpeed = speedEnabled and 75 or 16
+        end
+        if noclipEnabled then
+            for _, v in pairs(LocalPlayer.Character:GetChildren()) do
+                if v:IsA("BasePart") then
+                    v.CanCollide = false
+                end
+            end
+        else
+            for _, v in pairs(LocalPlayer.Character:GetChildren()) do
+                if v:IsA("BasePart") then
+                    v.CanCollide = true
+                end
+            end
+        end
+        if autoStealEnabled then
+            for _,p in pairs(Players:GetPlayers()) do
+                if p ~= LocalPlayer and p.Backpack then
+                    for _,item in ipairs(p.Backpack:GetChildren()) do
+                        if item.Name:lower():find("brainrot") then
+                            item.Parent = LocalPlayer.Backpack
+                        end
+                    end
+                end
+            end
+            for _,obj in ipairs(workspace:GetChildren()) do
+                if obj.Name:lower():find("brainrot") and obj:IsA("Tool") then
+                    obj.Parent = LocalPlayer.Backpack
+                end
+            end
+            local brainrotTool = LocalPlayer.Backpack:FindFirstChildWhichIsA("Tool")
+            if brainrotTool and brainrotTool.Name:lower():find("brainrot") then
+                brainrotTool.Parent = LocalPlayer.Character
+                if LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    LocalPlayer.Character.HumanoidRootPart.CFrame = CFrame.new(teleportBase)
+                end
+            end
+        end
+    end
+end)
+
+-- VISUAL ESP BOX, BRAINROT, ESP LINHA, TIME BASE
+local espLines = {}
+local timerLabel
+RunService.RenderStepped:Connect(function()
+    for _,p in pairs(Players:GetPlayers()) do
+        local root = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+        -- ESP BOX
+        if root and espEnabled then
+            if not root:FindFirstChild("RageHub_v1_ESP") then
+                local esp = Instance.new("BoxHandleAdornment")
+                esp.Name = "RageHub_v1_ESP"
+                esp.Adornee = root
+                esp.Size = Vector3.new(4,6,2)
+                esp.Color3 = Color3.fromRGB(255,0,0)
+                esp.Transparency = 0.15
+                esp.ZIndex = 10
+                esp.AlwaysOnTop = true
+                esp.Parent = root
+            end
+        else
+            if root and root:FindFirstChild("RageHub_v1_ESP") then
+                root.RageHub_v1_ESP:Destroy()
+            end
+        end
+        -- ESP LINHA
+        if linhaEnabled and root and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and p ~= LocalPlayer then
+            if not espLines[p] then
+                local line = Instance.new("Beam")
+                local att1 = Instance.new("Attachment", LocalPlayer.Character.HumanoidRootPart)
+                local att2 = Instance.new("Attachment", root)
+                line.Attachment0 = att1
+                line.Attachment1 = att2
+                line.Color = ColorSequence.new(Color3.fromRGB(10,200,80))
+                line.Width0 = 0.15
+                line.Width1 = 0.15
+                line.FaceCamera = true
+                line.Name = "ESPLine"
+                line.Parent = LocalPlayer.Character.HumanoidRootPart
+                espLines[p] = {line, att1, att2}
+            end
+        else
+            -- Remove linhas antigas
+            if espLines[p] then
+                for _,obj in ipairs(espLines[p]) do if obj and obj.Parent then obj:Destroy() end end
+                espLines[p] = nil
+            end
+        end
+        -- Brainrot Tag Visual
+        if brainrotEnabled and p.Backpack then
+            local haveBrainrot = false
+            for _,item in ipairs(p.Backpack:GetChildren()) do
+                if item.Name:lower():find("brainrot") then
+                    haveBrainrot = true
+                end
+            end
+            if haveBrainrot and p.Character and p.Character:FindFirstChild("Head") and not p.Character.Head:FindFirstChild("BrainrotTag") then
+                local tag = Instance.new("BillboardGui", p.Character.Head)
+                tag.Name = "BrainrotTag"
+                tag.Size = UDim2.new(0,120,0,25)
+                tag.AlwaysOnTop = true
+                tag.StudsOffset = Vector3.new(0,4,0)
+                local txt = Instance.new("TextLabel", tag)
+                txt.Size = UDim2.new(1,0,1,0)
+                txt.BackgroundTransparency = 1
+                txt.TextColor3 = Color3.fromRGB(20,255,100)
+                txt.TextStrokeTransparency = 0.4
+                txt.Text = "BRAINROT!"
+                txt.Font = Enum.Font.GothamBold
+                txt.TextSize = 18
+            elseif not haveBrainrot and p.Character and p.Character:FindFirstChild("Head") and p.Character.Head:FindFirstChild("BrainrotTag") then
+                p.Character.Head.BrainrotTag:Destroy()
+            end
+        elseif p.Character and p.Character:FindFirstChild("Head") and p.Character.Head:FindFirstChild("BrainrotTag") then
+            p.Character.Head.BrainrotTag:Destroy()
+        end
+        -- Nomes
+        if nameTagsEnabled then
+            if p.Character and p.Character:FindFirstChild("Head") and not p.Character.Head:FindFirstChild("RageHubNameTag") then
+                local tag = Instance.new("BillboardGui", p.Character.Head)
+                tag.Name = "RageHubNameTag"
+                tag.Size = UDim2.new(0,150,0,40)
+                tag.AlwaysOnTop = true
+                tag.StudsOffset = Vector3.new(0,2,0)
+                local txt = Instance.new("TextLabel", tag)
+                txt.Size = UDim2.new(1,0,1,0)
+                txt.BackgroundTransparency = 1
+                txt.TextColor3 = Color3.fromRGB(255,255,0)
+                txt.TextStrokeTransparency = 0.5
+                txt.Text = p.Name
+                txt.Font = Enum.Font.GothamBold
+                txt.TextSize = 18
+            end
+        else
+            if p.Character and p.Character:FindFirstChild("Head") and p.Character.Head:FindFirstChild("RageHubNameTag") then
+                p.Character.Head.RageHubNameTag:Destroy()
+            end
+        end
+        -- Attack
+        if (longHitEnabled or killAuraEnabled or autoHitEnabled) and p ~= LocalPlayer and LocalPlayer.Character and p.Character and p.Character:FindFirstChild("Humanoid") and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") and p.Character:FindFirstChild("HumanoidRootPart") then
+            local dist = (LocalPlayer.Character.HumanoidRootPart.Position - p.Character.HumanoidRootPart.Position).Magnitude
+            local tool = LocalPlayer.Character:FindFirstChildWhichIsA("Tool")
+            if killAuraEnabled and tool and dist < 15 then tool:Activate() end
+            if autoHitEnabled and tool and dist < 20 then tool:Activate() end
+            if longHitEnabled and tool and dist < 40 then tool:Activate() end
+        end
+    end
+    -- ESP TIMER BASE
+    if espTimerEnabled then
+        if not timerLabel then
+            timerLabel = Instance.new("TextLabel")
+            timerLabel.Size = UDim2.new(0,170,0,34)
+            timerLabel.Position = UDim2.new(0.5,-85,0.03,0)
+            timerLabel.Parent = HubFrame
+            timerLabel.TextColor3 = Color3.fromRGB(31,200,24)
+            timerLabel.BackgroundColor3 = Color3.fromRGB(20,30,32)
+            timerLabel.Font = Enum.Font.GothamBold
+            timerLabel.TextScaled = true
+            timerLabel.Text = ""
+        end
+        baseWaitSeconds = math.max(0, baseWaitSeconds - RunService.RenderStepped:Wait())
+        if baseWaitSeconds <= 0 then
+            timerLabel.Text = "BASE JÁ ABRIU!"
+            timerLabel.TextColor3 = Color3.fromRGB(255,100,40)
+        else
+            timerLabel.Text = "Tempo Base: "..math.floor(baseWaitSeconds).."s"
+        end
+    elseif timerLabel then
+        timerLabel:Destroy()
+        timerLabel = nil
+    end
+end)
